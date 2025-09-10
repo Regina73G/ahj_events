@@ -4,6 +4,8 @@ export default class GamePlay {
     this.container = null;
     this.boardEl = null;
     this.cells = [];
+    this.cellClickListeners = [];
+    this.scoreEl = null;
   }
 
   // Привязка игрового поля к DOM-элементу
@@ -19,6 +21,13 @@ export default class GamePlay {
     if (this.container === null) {
       throw new Error('GamePlay not bind to DOM');
     }
+  }
+
+  drawScore() {
+    this.scoreEl = document.createElement('div');
+    this.scoreEl.classList.add('score');
+    this.scoreEl.textContent = 'Hit: 0 | Miss: 0';
+    this.container.appendChild(this.scoreEl);
   }
 
   // Отрисовка поля
@@ -40,6 +49,8 @@ export default class GamePlay {
       this.boardEl.appendChild(cellEl);
     }
 
+    this.boardEl.addEventListener('click', event => this.onCellClick(event));
+
     this.cells = Array.from(this.boardEl.children);
   }
 
@@ -56,5 +67,31 @@ export default class GamePlay {
     goblinEl.classList.add('goblin');
 
     cellEl.appendChild(goblinEl);
+
+    // Анимация появления
+    setTimeout(() => {
+      goblinEl.style.transform = 'scale(1)';
+      goblinEl.style.opacity = '1';
+    }, 100);
+  }
+
+  updateScore(hit, miss) {
+    if (this.scoreEl) {
+      this.scoreEl.textContent = `Hit: ${hit} | Miss: ${miss}`;
+    }
+  }
+
+  showMessage(message) {
+    alert(message);
+  }
+
+  addCellClickListener(callback) {
+    this.cellClickListeners.push(callback);
+  }
+
+  onCellClick(event) {
+    const cell = event.target.closest('.cell');
+    const index = this.cells.indexOf(cell);
+    this.cellClickListeners.forEach((cb) => cb(index));
   }
 }

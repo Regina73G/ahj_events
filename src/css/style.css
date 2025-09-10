@@ -14,6 +14,14 @@ h1 {
   text-align: center;
 }
 
+.score {
+  font-size: 32px;
+  font-family: 'Comic Sans MS', sans-serif;
+  font-weight: 700;
+  text-align: center;
+  margin: 26px 0 26px 0;
+}
+
 .board-container {
   display: flex;
   align-items: center;
@@ -25,6 +33,8 @@ h1 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 2px;
+
+  cursor: url('../img/icons/hammer-64.png'), auto;
 }
 
 .cell{
@@ -41,4 +51,8 @@ h1 {
   z-index: 99;
   background: url('../img/character/goblin.png') no-repeat center;
   background-size: contain;
+
+  transition: transform 0.1s ease, opacity 0.1s ease;
+  transform: scale(0);
+  opacity: 0;
 }
