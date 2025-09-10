@@ -1,0 +1,1 @@
+![CI](https://github.com/Regina73G/ahj_events/actions/workflows/web.yml/badge.svg)

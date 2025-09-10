@@ -1,0 +1,44 @@
+:root {
+  --cell-size: 128px;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+h1 {
+  font-size: 64px;
+  font-family: 'Comic Sans MS', sans-serif;
+  color: #11bb33;
+  text-align: center;
+}
+
+.board-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+}
+
+.cell{
+  position: relative;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  border: 4px solid black;
+}
+
+.goblin {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  position: absolute;
+  z-index: 99;
+  background: url('../img/character/goblin.png') no-repeat center;
+  background-size: contain;
+}
