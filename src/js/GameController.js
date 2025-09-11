@@ -44,12 +44,6 @@ export default class GameController {
   }
 
   newGame() {
-    // const result = confirm('Start a new game!');
-    // if(!result) {
-    //   this.stop();
-    //   return
-    // }
-
     this.stop();
     this.miss = 0;
     this.hit = 0;
@@ -59,14 +53,8 @@ export default class GameController {
   }
 
   checkEndGame() {
-    /**
-     * если miss = 5, то loss()
-     * если hit = 10, то victory()
-     * счетчик очков, если клик на ячейке .goblin, то hit+1
-     * если .goblin нету, то miss+1
-     */
     if(this.miss === 5) {
-      setTimeout(() => {
+      setTimeout(() => { // Чтобы счетчик на странице успевал обновится
         this.loss();
         this.newGame();
       }, 100);

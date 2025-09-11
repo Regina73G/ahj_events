@@ -15,6 +15,7 @@ beforeEach(() => {
   const container = document.createElement('div');
   document.body.appendChild(container);
   gamePlay.bindToDOM(container);
+  gamePlay.drawScore();
   gamePlay.drawField();
 
   controller = new GameController(gamePlay);
@@ -39,7 +40,7 @@ test('start запускает интервал и перемещает гобл
   controller.start();
 
   // Симулируем проход одного интервала
-  jest.advanceTimersByTime(700);
+  jest.advanceTimersByTime(1000);
 
   expect(redrawSpy).toHaveBeenCalled();
   expect(controller.position).not.toBeNull();
@@ -59,4 +60,75 @@ test('generatePosition возвращает валидный индекс, не 
 
   expect(pos).toBeGreaterThanOrEqual(0);
   expect(pos).toBeLessThan(boardSize ** 2);
+});
+
+test('newGame сбрасывает hit и miss', () => {
+  controller.hit = 5;
+  controller.miss = 3;
+
+  controller.newGame();
+
+  expect(controller.hit).toBe(0);
+  expect(controller.miss).toBe(0);
+  expect(gamePlay.scoreEl.textContent).toBe('Hit: 0 | Miss: 0');
+});
+
+test('checkEndGame вызывает loss при 5 miss', () => {
+  controller.loss = jest.fn(); // подменили метод мок-функцией
+  controller.miss = 5;
+
+  controller.checkEndGame();
+  jest.advanceTimersByTime(200);
+
+  expect(controller.loss).toHaveBeenCalled();
+});
+
+test('checkEndGame вызывает victory при 10 hit', () => {
+  controller.victory = jest.fn(); // подменили метод мок-функцией
+  controller.hit = 10;
+
+  controller.checkEndGame();
+  jest.advanceTimersByTime(200);
+
+  expect(controller.victory).toHaveBeenCalled();
+});
+
+test('onCellClick увеличивает hit при клике на гоблина', () => {
+  controller.init();
+  const index = controller.position;
+
+  controller.onCellClick(index);
+
+  expect(controller.hit).toBe(1);
+  expect(controller.miss).toBe(0);
+});
+
+test('onCellClick увеличивает miss при клике мимо гоблина', () => {
+  controller.init();
+  let wrongIndex = (controller.position + 1) % (gamePlay.boardSize ** 2);
+
+  controller.onCellClick(wrongIndex);
+
+  expect(controller.hit).toBe(0);
+  expect(controller.miss).toBe(1);
+});
+
+test('loss вызывает stop и showMessage с правильным текстом', () => {
+  const stopSpy = jest.spyOn(controller, 'stop').mockImplementation(() => {});
+  const messageSpy = jest.spyOn(gamePlay, 'showMessage').mockImplementation(() => {});
+
+  controller.loss();
+
+  expect(stopSpy).toHaveBeenCalled();
+  expect(messageSpy).toHaveBeenCalledWith('Вы проиграли \u{1F641}');
+});
+
+test('victory вызывает stop и showMessage с правильным текстом', () => {
+  const stopSpy = jest.spyOn(controller, 'stop').mockImplementation(() => {});
+  const messageSpy = jest.spyOn(gamePlay, 'showMessage').mockImplementation(() => {});
+
+  controller.victory();
+
+  expect(stopSpy).toHaveBeenCalled();
+  expect(messageSpy).toHaveBeenCalledWith('Вы победили! \u{270C}');
 });
