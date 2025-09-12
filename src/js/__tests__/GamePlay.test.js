@@ -46,6 +46,18 @@ test('drawField создаёт поле и ячейки', () => {
   expect(gamePlay.cells.length).toBe(16);
 });
 
+test('drawField должен вызывать onCellClick при клике по ячейке', () => {
+  gamePlay.bindToDOM(container);
+  gamePlay.drawField();
+
+  const onCellClickSpy = jest.spyOn(gamePlay, 'onCellClick');
+  const firstCell = container.querySelector('.cell');
+  firstCell.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+  expect(onCellClickSpy).toHaveBeenCalledTimes(1);
+  expect(onCellClickSpy).toHaveBeenCalledWith(expect.any(MouseEvent));
+});
+
 test('redrawPosition добавляет гоблина в указанную клетку', () => {
   gamePlay.bindToDOM(container);
   gamePlay.drawField();
@@ -97,6 +109,7 @@ test('showMessage должен вставлять сообщение в .modal-c
   const content = gamePlay.modalEl.querySelector('.modal-content');
   expect(content.textContent).toBe('Привет!');
   expect(gamePlay.modalEl.classList.contains('hidden')).toBe(false);
+  expect(gamePlay.modalElHidden).toBe(false);
 });
 
 test('onCellClick вызывает все callbacks с индексом ячейки', () => {
@@ -142,4 +155,20 @@ test('createModal клик по крестику скрывает модалку
 
   expect(gamePlay.modalEl.classList.contains('hidden')).toBe(true);
   expect(gamePlay.modalElHidden).toBe(true);
+});
+
+test('createModal клик по внутреннему элементу не закрывает модалку', () => {
+  gamePlay.bindToDOM(container);
+
+  gamePlay.createModal();
+  const modalBox = container.querySelector('.modal-box');
+
+  gamePlay.modalEl.classList.remove('hidden');
+  gamePlay.modalElHidden = false;
+
+  // эмулируем клик по содержимому (target !== modalEl)
+  modalBox.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+  expect(gamePlay.modalEl.classList.contains('hidden')).toBe(false);
+  expect(gamePlay.modalElHidden).toBe(false);
 });
