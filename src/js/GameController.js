@@ -6,33 +6,30 @@ export default class GameController {
     this.intervalId = null;
     this.miss = 0;
     this.hit = 0;
+    this.wasClicked = false; // Клик за раунд
   }
 
   init() {
     this.gamePlay.drawScore();
     this.gamePlay.drawField();
-
-    const boardSize = this.gamePlay.boardSize;
-    this.position = this.generatePosition(boardSize);
-    this.gamePlay.redrawPosition(this.position);
-
     this.gamePlay.addCellClickListener(this.onCellClick.bind(this));
+
+    this._spawnGoblin();
     this.start();
   }
 
   start() {
-    const boardSize = this.gamePlay.boardSize;
     this.stop();
 
     this.intervalId = setInterval(() => {
-      let newPos;
-      // Генерирует новую позицию, чтобы она не совпадала с текущей
-      do {
-        newPos = this.generatePosition(boardSize);
-      } while (newPos === this.position);
+      // если прошлый гоблин был не сбит → это промах
+      if(!this.wasClicked && this.position !== null) {
+        this.miss++
+        this.gamePlay.updateScore(this.hit, this.miss);
+        this.checkEndGame();
+      }
 
-      this.position = newPos;
-      this.gamePlay.redrawPosition(this.position);
+      this._spawnGoblin();
     }, 1000);
   }
 
@@ -44,11 +41,9 @@ export default class GameController {
   }
 
   newGame() {
-    this.stop();
     this.miss = 0;
     this.hit = 0;
     this.gamePlay.updateScore(this.hit, this.miss);
-    this.gamePlay.redrawPosition(this.generatePosition(this.gamePlay.boardSize));
     this.start();
   }
 
@@ -58,7 +53,6 @@ export default class GameController {
         this.loss();
         this.newGame();
       }, 100);
-
     } else if(this.hit === 10) {
       setTimeout(() => {
         this.victory();
@@ -82,11 +76,29 @@ export default class GameController {
     return Math.floor(Math.random() * (boardSize ** 2));
   }
 
+  // Спавн гоблин
+  _spawnGoblin() {
+    const boardSize = this.gamePlay.boardSize;
+
+    let newPos;
+    do {
+      newPos = this.generatePosition(boardSize);
+    } while (newPos === this.position);
+
+    this.position = newPos;
+    this.wasClicked = false;
+    this.gamePlay.redrawPosition(this.position);
+  }
+
   onCellClick(index) {
+    this.wasClicked = true;
+
     const cell = this.gamePlay.cells[index];
     const goblin = cell.querySelector('.goblin');
+
     if(goblin) {
       this.hit++
+
       // Анимация исчезания
       goblin.style.transform = 'scale(0)';
       goblin.style.opacity = '0';
@@ -96,7 +108,9 @@ export default class GameController {
     }
 
     this.gamePlay.updateScore(this.hit, this.miss);
-    
     this.checkEndGame();
+
+    this._spawnGoblin();
+    this.start();
   }
 }

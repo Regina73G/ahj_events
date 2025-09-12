@@ -27,7 +27,7 @@ export default class GamePlay {
     this.scoreEl = document.createElement('div');
     this.scoreEl.classList.add('score');
     this.scoreEl.textContent = 'Hit: 0 | Miss: 0';
-    this.container.appendChild(this.scoreEl);
+    this.container.append(this.scoreEl);
   }
 
   // Отрисовка поля
@@ -40,13 +40,13 @@ export default class GamePlay {
     this.boardEl = document.createElement('div');
     this.boardEl.classList.add('board');
     
-    boardContainer.appendChild(this.boardEl);
-    this.container.appendChild(boardContainer);
+    boardContainer.append(this.boardEl);
+    this.container.append(boardContainer);
 
     for (let i = 0; i < this.boardSize ** 2; i+= 1) {
       const cellEl = document.createElement('div');
       cellEl.classList.add('cell');
-      this.boardEl.appendChild(cellEl);
+      this.boardEl.append(cellEl);
     }
 
     this.boardEl.addEventListener('click', event => this.onCellClick(event));
@@ -66,7 +66,7 @@ export default class GamePlay {
     const goblinEl = document.createElement('div');
     goblinEl.classList.add('goblin');
 
-    cellEl.appendChild(goblinEl);
+    cellEl.append(goblinEl);
 
     // Анимация появления
     setTimeout(() => {
