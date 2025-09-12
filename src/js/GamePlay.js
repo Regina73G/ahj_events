@@ -84,8 +84,6 @@ export default class GamePlay {
   }
 
   createModal() {
-    if (this.modalEl) return;
-
     this.modalEl = document.createElement('div');
     this.modalEl.classList.add('modal');
     this.modalEl.classList.add('hidden');

@@ -10,7 +10,7 @@ let container;
 beforeEach(() => {
   gamePlay = new GamePlay();
   container = document.createElement('div');
-  document.body.appendChild(container);
+  document.body.append(container);
 });
 
 afterEach(() => {
@@ -89,13 +89,14 @@ test('updateScore не падает, если scoreEl отсутствует', (
   expect(() => gamePlay.updateScore(5, 2)).not.toThrow();
 });
 
-test('showMessage вызывает alert с переданным текстом', () => {
-  const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {}); 
-  
-  gamePlay.showMessage('Привет!');
-  expect(alertSpy).toHaveBeenCalledWith('Привет!');
+test('showMessage должен вставлять сообщение в .modal-content и должен убирать класс hidden у модалки', () => {
+  gamePlay.bindToDOM(container);
+  gamePlay.createModal();
 
-  alertSpy.mockRestore();
+  gamePlay.showMessage('Привет!');
+  const content = gamePlay.modalEl.querySelector('.modal-content');
+  expect(content.textContent).toBe('Привет!');
+  expect(gamePlay.modalEl.classList.contains('hidden')).toBe(false);
 });
 
 test('onCellClick вызывает все callbacks с индексом ячейки', () => {
@@ -111,4 +112,34 @@ test('onCellClick вызывает все callbacks с индексом ячей
   gamePlay.onCellClick(event);
 
   expect(callback).toHaveBeenCalledWith(0);
+});
+
+test('createModal клик по фону скрывает модалку', () => {
+  gamePlay.bindToDOM(container);
+
+  gamePlay.createModal();
+
+  gamePlay.modalEl.classList.remove('hidden');
+  gamePlay.modalElHidden = false;
+
+  // эмулируем клик именно по фону (target === modalEl)
+  gamePlay.modalEl.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+  expect(gamePlay.modalEl.classList.contains('hidden')).toBe(true);
+  expect(gamePlay.modalElHidden).toBe(true);
+});
+
+test('createModal клик по крестику скрывает модалку', () => {
+  gamePlay.bindToDOM(container);
+
+  gamePlay.createModal();
+  const closeBtn = container.querySelector('.modal-close');
+
+  gamePlay.modalEl.classList.remove('hidden');
+  gamePlay.modalElHidden = false;
+
+  closeBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+  expect(gamePlay.modalEl.classList.contains('hidden')).toBe(true);
+  expect(gamePlay.modalElHidden).toBe(true);
 });

@@ -13,7 +13,7 @@ let controller;
 beforeEach(() => {
   gamePlay = new GamePlay();
   const container = document.createElement('div');
-  document.body.appendChild(container);
+  document.body.append(container);
   gamePlay.bindToDOM(container);
   gamePlay.drawScore();
   gamePlay.drawField();
@@ -132,3 +132,27 @@ test('victory вызывает stop и showMessage с правильным те�
   expect(stopSpy).toHaveBeenCalled();
   expect(messageSpy).toHaveBeenCalledWith('Вы победили! \u{270C}');
 });
+
+test('waitForModalClose должен ждать, пока modalElHidden станет true', async () => {
+    gamePlay.modalElHidden = false;
+    const waitPromise = controller.waitForModalClose();
+
+    // Проверяем, что промис ещё не завершился
+    let resolved = false;
+    waitPromise.then(() => {
+      resolved = true;
+    });
+
+    // Двигаем таймер на 500 мс — промис не должен завершиться
+    jest.advanceTimersByTime(500);
+    expect(resolved).toBe(false);
+
+    gamePlay.modalElHidden = true;
+
+    // Двигаем таймер ещё на 200 мс, чтобы setInterval успел сработать
+    jest.advanceTimersByTime(200);
+
+    // Теперь промис должен завершиться
+    await waitPromise;
+    expect(resolved).toBe(true);
+  });
