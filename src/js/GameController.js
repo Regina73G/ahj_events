@@ -12,6 +12,7 @@ export default class GameController {
   init() {
     this.gamePlay.drawScore();
     this.gamePlay.drawField();
+    this.gamePlay.createModal();
     this.gamePlay.addCellClickListener(this.onCellClick.bind(this));
 
     this._spawnGoblin();
@@ -47,17 +48,19 @@ export default class GameController {
     this.start();
   }
 
-  checkEndGame() {
+  async checkEndGame() {
     if(this.miss === 5) {
-      setTimeout(() => { // Чтобы счетчик на странице успевал обновится
-        this.loss();
-        this.newGame();
-      }, 100);
+      this.loss();
+      this.stop();
+      await this.waitForModalClose();;
+      this.newGame();
+      return true;
     } else if(this.hit === 10) {
-      setTimeout(() => {
-        this.victory();
-        this.newGame();
-      }, 100);
+      this.victory();
+      this.stop();
+      await this.waitForModalClose();
+      this.newGame();
+      return true;
     }
   }
 
@@ -90,7 +93,7 @@ export default class GameController {
     this.gamePlay.redrawPosition(this.position);
   }
 
-  onCellClick(index) {
+  async onCellClick(index) {
     this.wasClicked = true;
 
     const cell = this.gamePlay.cells[index];
@@ -108,9 +111,21 @@ export default class GameController {
     }
 
     this.gamePlay.updateScore(this.hit, this.miss);
-    this.checkEndGame();
+
+    await this.checkEndGame();
 
     this._spawnGoblin();
     this.start();
+  }
+
+  waitForModalClose() {
+    return new Promise(resolve => {
+        const interval = setInterval(() => {
+            if (this.gamePlay.modalElHidden === true) {
+                clearInterval(interval);
+                resolve();
+            }
+        }, 100);
+    });
   }
 }

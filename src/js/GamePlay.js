@@ -6,6 +6,8 @@ export default class GamePlay {
     this.cells = [];
     this.cellClickListeners = [];
     this.scoreEl = null;
+    this.modalEl = null;
+    this.modalElHidden = true;
   }
 
   // Привязка игрового поля к DOM-элементу
@@ -81,8 +83,48 @@ export default class GamePlay {
     }
   }
 
+  createModal() {
+    if (this.modalEl) return;
+
+    this.modalEl = document.createElement('div');
+    this.modalEl.classList.add('modal');
+    this.modalEl.classList.add('hidden');
+
+    const modalBox = document.createElement('div');
+    modalBox.classList.add('modal-box');
+
+    const content = document.createElement('div');
+    content.classList.add('modal-content');
+
+    const closeBtn = document.createElement('button');
+    closeBtn.classList.add('modal-close');
+
+    this.modalEl.append(modalBox);
+    modalBox.append(content);
+    modalBox.append(closeBtn);
+
+    this.container.append(this.modalEl);
+
+    closeBtn.addEventListener('click', () => {
+      this.modalEl.classList.add('hidden');
+      this.modalElHidden = true;
+    });
+
+    // Закрытие по клику на фоне 
+    this.modalEl.addEventListener('click', (e) => {
+      if(e.target === this.modalEl) {
+        this.modalEl.classList.add('hidden');
+        this.modalElHidden = true;
+      }
+    });
+  }
+
   showMessage(message) {
-    alert(message);
+    const content = this.modalEl.querySelector('.modal-content');
+    content.textContent = message;
+
+    this.modalEl.classList.remove('hidden');
+    this.modalElHidden = false;
   }
 
   addCellClickListener(callback) {
